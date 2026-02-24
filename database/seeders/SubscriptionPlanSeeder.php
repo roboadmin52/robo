@@ -12,22 +12,19 @@ class SubscriptionPlanSeeder extends Seeder
      */
     public function run(): void
     {
-        SubscriptionPlan::create([
-            'name' => 'Basic',
-            'price' => 15.00,
-            'request_limit' => 3,
-        ]);
+        SubscriptionPlan::updateOrCreate(
+            ['name' => 'Basic'],
+            ['price' => 15.00, 'request_limit' => 3, 'stripe_plan_id' => 'price_basic_dummy']
+        );
 
-        SubscriptionPlan::create([
-            'name' => 'Standard',
-            'price' => 55.00,
-            'request_limit' => 5,
-        ]);
+        SubscriptionPlan::updateOrCreate(
+            ['name' => 'Standard'],
+            ['price' => 55.00, 'request_limit' => 5, 'stripe_plan_id' => 'price_standard_dummy']
+        );
 
-        SubscriptionPlan::create([
-            'name' => 'Premium',
-            'price' => 155.00,
-            'request_limit' => 15,
-        ]);
+        SubscriptionPlan::updateOrCreate(
+            ['name' => 'Premium'],
+            ['price' => 155.00, 'request_limit' => 15, 'stripe_plan_id' => 'price_premium_dummy']
+        );
     }
 }

@@ -17,3 +17,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::get('/services/{service}/fields', function (\App\Models\Service $service) {
+    $template = $service->formTemplate;
+    if (!$template) return response()->json([]);
+    return $template->fields()->with('options')->get();
+});
