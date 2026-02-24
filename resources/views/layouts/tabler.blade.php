@@ -16,151 +16,202 @@
       body {
 	font-feature-settings: "cv03", "cv04", "cv11";
       }
+      [x-cloak] { display: none !important; }
     </style>
   </head>
   <body >
     <div class="page">
-      <!-- Navbar -->
-      <header class="navbar navbar-expand-md navbar-light d-print-none">
-        <div class="container-xl">
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <!-- Sidebar -->
+      <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
-          <h1 class="navbar-brand navbar-brand-autodark d-none-block-desktop pe-0 pe-md-3">
-            <a href=".">
-              <img src="https://preview.tabler.io/static/logo.svg" width="110" height="32" alt="Tabler" class="navbar-brand-image">
+          <h1 class="navbar-brand navbar-brand-autodark">
+            <a href="{{ route('dashboard') }}">
+              <img src="https://preview.tabler.io/static/logo-white.svg" width="110" height="32" alt="Robobotica" class="navbar-brand-image">
             </a>
           </h1>
-          <div class="navbar-nav flex-row order-md-last">
+          <div class="navbar-nav flex-row d-lg-none">
             <div class="nav-item dropdown">
               <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
                 <span class="avatar avatar-sm" style="background-image: url(https://preview.tabler.io/static/avatars/000m.jpg)"></span>
-                <div class="d-none d-xl-block ps-2">
-                  <div>{{ Auth::user()->name }}</div>
-                  <div class="mt-1 small text-muted">{{ Auth::user()->roles->first()->name ?? 'User' }}</div>
-                </div>
               </a>
               <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                <a href="{{ route('profile.edit') }}" class="dropdown-menu-item">{{ __('Profile') }}</a>
-                <div class="dropdown-divider"></div>
+                <a href="{{ route('profile.edit') }}" class="dropdown-item">Profile</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="dropdown-item">{{ __('Log Out') }}</button>
+                    <button type="submit" class="dropdown-item">Logout</button>
                 </form>
               </div>
             </div>
           </div>
-        </div>
-      </header>
-      <header class="navbar-expand-md navbar-light">
-        <div class="collapse navbar-collapse" id="navbar-menu">
-          <div class="navbar navbar-light">
-            <div class="container-xl">
-              <ul class="navbar-nav">
-                <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                  <a class="nav-link" href="{{ route('dashboard') }}" >
-                    <span class="nav-link-icon d-md-none d-lg-inline-block">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg>
-                    </span>
-                    <span class="nav-link-title">
-                      Dashboard
-                    </span>
-                  </a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('requests.*') ? 'active' : '' }}">
-                  <a class="nav-link" href="{{ route('requests.index') }}" >
-                    <span class="nav-link-icon d-md-none d-lg-inline-block">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 9h8" /><path d="M8 13h6" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" /></svg>
-                    </span>
-                    <span class="nav-link-title">
-                      Requests
-                    </span>
-                  </a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('subscriptions.*') ? 'active' : '' }}">
-                  <a class="nav-link" href="{{ route('subscriptions.index') }}" >
-                    <span class="nav-link-icon d-md-none d-lg-inline-block">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></svg>
-                    </span>
-                    <span class="nav-link-title">
-                      Subscription
-                    </span>
-                  </a>
-                </li>
-                @if(Auth::user()->hasRole('Staff'))
-                <li class="nav-item {{ request()->routeIs('staff.*') ? 'active' : '' }}">
-                  <a class="nav-link" href="{{ route('staff.dashboard') }}" >
-                    <span class="nav-link-icon d-md-none d-lg-inline-block">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
-                    </span>
-                    <span class="nav-link-title">
-                      Staff Portal
-                    </span>
-                  </a>
-                </li>
-                @endif
-                @if(Auth::user()->hasRole('Admin'))
-                <li class="nav-item dropdown {{ request()->is('admin/*') ? 'active' : '' }}">
-                  <a class="nav-link dropdown-toggle" href="#navbar-base" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false" >
-                    <span class="nav-link-icon d-md-none d-lg-inline-block">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
-                    </span>
-                    <span class="nav-link-title">
-                      Management
-                    </span>
-                  </a>
-                  <div class="dropdown-menu">
-                    <div class="dropdown-menu-columns">
-                      <div class="dropdown-menu-column">
-                        <a class="dropdown-item" href="{{ route('admin.users.index') }}">
-                          Users
-                        </a>
-                        <a class="dropdown-item" href="{{ route('admin.roles.index') }}">
-                          Roles & Permissions
-                        </a>
-                        <a class="dropdown-item" href="{{ route('admin.subscriptions.index') }}">
-                          User Subscriptions
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ route('admin.categories.index') }}">
-                          Categories
-                        </a>
-                        <a class="dropdown-item" href="{{ route('admin.services.index') }}">
-                          Services
-                        </a>
-                        <a class="dropdown-item" href="{{ route('admin.templates.index') }}">
-                          Form Templates
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ route('admin.requests.index') }}">
-                          Client Requests
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                @endif
-              </ul>
-            </div>
+          <div class="collapse navbar-collapse" id="sidebar-menu">
+            <ul class="navbar-nav pt-lg-3">
+              <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('dashboard') }}" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg>
+                  </span>
+                  <span class="nav-link-title">Home</span>
+                </a>
+              </li>
+
+              <li class="nav-item {{ request()->routeIs('requests.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('requests.index') }}" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 9h8" /><path d="M8 13h6" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" /></svg>
+                  </span>
+                  <span class="nav-link-title">My Requests</span>
+                </a>
+              </li>
+
+              <li class="nav-item {{ request()->routeIs('subscriptions.index') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('subscriptions.index') }}" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></svg>
+                  </span>
+                  <span class="nav-link-title">Subscription</span>
+                </a>
+              </li>
+
+              <li class="nav-item {{ request()->routeIs('addresses.index') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('addresses.index') }}" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" /></svg>
+                  </span>
+                  <span class="nav-link-title">Addresses</span>
+                </a>
+              </li>
+
+              @if(Auth::user()->hasRole('Staff'))
+              <li class="hr-text">Staff</li>
+              <li class="nav-item {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('staff.dashboard') }}" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
+                  </span>
+                  <span class="nav-link-title">Staff Portal</span>
+                </a>
+              </li>
+              @endif
+
+              @if(Auth::user()->hasRole('Admin'))
+              <li class="hr-text">Administration</li>
+              <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.dashboard') }}">
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 13l-2 -2l-7 7l2 2l7 -7l2 2l7 -7l-2 -2z" /><path d="M17 7l3 3l-3 -3z" /></svg>
+                  </span>
+                  <span class="nav-link-title">Stats & Reports</span>
+                </a>
+              </li>
+              <li class="nav-item dropdown {{ request()->is('admin/users*') || request()->is('admin/roles*') ? 'active' : '' }}">
+                <a class="nav-link dropdown-toggle" href="#navbar-users" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="true" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
+                  </span>
+                  <span class="nav-link-title">User Management</span>
+                </a>
+                <div class="dropdown-menu show">
+                  <a class="dropdown-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Users</a>
+                  <a class="dropdown-item {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}">Roles & Permissions</a>
+                </div>
+              </li>
+              <li class="nav-item dropdown {{ request()->is('admin/categories*') || request()->is('admin/services*') || request()->is('admin/templates*') ? 'active' : '' }}">
+                <a class="nav-link dropdown-toggle" href="#navbar-services" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="true" >
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M4 9h16" /><path d="M9 4v16" /></svg>
+                  </span>
+                  <span class="nav-link-title">Service Config</span>
+                </a>
+                <div class="dropdown-menu show">
+                  <a class="dropdown-item {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Categories</a>
+                  <a class="dropdown-item {{ request()->routeIs('admin.services.*') ? 'active' : '' }}" href="{{ route('admin.services.index') }}">Services</a>
+                  <a class="dropdown-item {{ request()->routeIs('admin.templates.*') ? 'active' : '' }}" href="{{ route('admin.templates.index') }}">Form Templates</a>
+                </div>
+              </li>
+              <li class="nav-item {{ request()->routeIs('admin.requests.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.requests.index') }}">
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 5h10a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z" /><path d="M9 3v2" /><path d="M17 3v2" /><path d="M9 9h8" /><path d="M9 13h8" /><path d="M9 17h4" /></svg>
+                  </span>
+                  <span class="nav-link-title">All Requests</span>
+                </a>
+              </li>
+              <li class="nav-item {{ request()->routeIs('admin.subscriptions.index') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.subscriptions.index') }}">
+                  <span class="nav-link-icon d-md-none d-lg-inline-block">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /><path d="M3 10l18 0" /></svg>
+                  </span>
+                  <span class="nav-link-title">Billing Admin</span>
+                </a>
+              </li>
+              @endif
+            </ul>
           </div>
         </div>
-      </header>
+      </aside>
+
       <div class="page-wrapper">
+        <!-- Top Navigation -->
+        <header class="navbar navbar-expand-md navbar-light d-none d-lg-flex d-print-none">
+          <div class="container-xl">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-nav flex-row order-md-last">
+              <div class="nav-item dropdown">
+                <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
+                  <span class="avatar avatar-sm" style="background-image: url(https://preview.tabler.io/static/avatars/000m.jpg)"></span>
+                  <div class="d-none d-xl-block ps-2">
+                    <div>{{ Auth::user()->name }}</div>
+                    <div class="mt-1 small text-muted">{{ Auth::user()->roles->first()->name ?? 'User' }}</div>
+                  </div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                  <a href="{{ route('profile.edit') }}" class="dropdown-item">Profile</a>
+                  <div class="dropdown-divider"></div>
+                  <form method="POST" action="{{ route('logout') }}">
+                      @csrf
+                      <button type="submit" class="dropdown-item">Logout</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar-menu">
+            </div>
+          </div>
+        </header>
+
         <!-- Page header -->
-        @if (isset($header))
+        @if (isset($header) || View::hasSection('header'))
         <div class="page-header d-print-none">
           <div class="container-xl">
-            {{ $header }}
+            @yield('header')
+            {{ $header ?? '' }}
           </div>
         </div>
         @endif
+
         <!-- Page body -->
         <div class="page-body">
           <div class="container-xl">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div><svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10" /></svg></div>
+                        <div>{{ session('success') }}</div>
+                    </div>
+                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+                </div>
+            @endif
+
             @yield('content')
             {{ $slot ?? '' }}
           </div>
         </div>
+
         <footer class="footer footer-transparent d-print-none">
           <div class="container-xl">
             <div class="row text-center align-items-center flex-row-reverse">
