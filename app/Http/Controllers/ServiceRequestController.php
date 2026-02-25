@@ -66,6 +66,37 @@ class ServiceRequestController extends Controller
             'fields' => 'nullable|array',
         ]);
 
+        // Dynamic Validation
+        $service = Service::with('formTemplate.fields')->findOrFail($request->service_id);
+        $rules = [];
+        $messages = [];
+
+        foreach ($service->formTemplate->fields as $field) {
+            $fieldKey = "fields.{$field->id}";
+            $fieldRules = [];
+
+            if ($field->is_required) {
+                $fieldRules[] = 'required';
+            } else {
+                $fieldRules[] = 'nullable';
+            }
+
+            if ($field->type === 'file') {
+                $fieldRules[] = 'file';
+                $fieldRules[] = 'max:10240'; // 10MB limit
+                $fieldRules[] = 'mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx';
+            }
+
+            if ($field->validation_rules) {
+                $fieldRules = array_merge($fieldRules, explode('|', $field->validation_rules));
+            }
+
+            $rules[$fieldKey] = $fieldRules;
+            $messages["{$fieldKey}.required"] = "The {$field->label} field is required.";
+        }
+
+        $request->validate($rules, $messages);
+
         DB::transaction(function () use ($request) {
             $serviceRequest = ServiceRequest::create([
                 'user_id' => Auth::id(),
@@ -75,10 +106,20 @@ class ServiceRequestController extends Controller
 
             if ($request->has('fields')) {
                 foreach ($request->fields as $fieldId => $value) {
+                    $field = \App\Models\FormField::find($fieldId);
+                    $fieldValue = $value;
+
+                    if ($field && $field->type === 'file' && $request->hasFile("fields.$fieldId")) {
+                        $path = $request->file("fields.$fieldId")->store('request_attachments', 'public');
+                        $fieldValue = $path;
+                    } elseif (is_array($value)) {
+                        $fieldValue = implode(', ', $value);
+                    }
+
                     RequestDetail::create([
                         'service_request_id' => $serviceRequest->id,
                         'form_field_id' => $fieldId,
-                        'field_value' => is_array($value) ? implode(', ', $value) : $value,
+                        'field_value' => $fieldValue,
                     ]);
                 }
             }
@@ -122,20 +163,65 @@ class ServiceRequestController extends Controller
             abort(403, 'Only pending requests can be modified.');
         }
 
-        $request->validate([
-            'fields' => 'nullable|array',
-        ]);
+        // Dynamic Validation
+        $service = $serviceRequest->service()->with('formTemplate.fields')->first();
+        $rules = [];
+        $messages = [];
+
+        foreach ($service->formTemplate->fields as $field) {
+            $fieldKey = "fields.{$field->id}";
+            $fieldRules = [];
+
+            // For update, if it's a file and already exists, it's not strictly required unless user re-uploads
+            $hasFile = $serviceRequest->details()->where('form_field_id', $field->id)->exists();
+
+            if ($field->is_required && !$hasFile) {
+                $fieldRules[] = 'required';
+            } else {
+                $fieldRules[] = 'nullable';
+            }
+
+            if ($field->type === 'file') {
+                $fieldRules[] = 'file';
+                $fieldRules[] = 'max:10240';
+                $fieldRules[] = 'mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx';
+            }
+
+            if ($field->validation_rules) {
+                $fieldRules = array_merge($fieldRules, explode('|', $field->validation_rules));
+            }
+
+            $rules[$fieldKey] = $fieldRules;
+            $messages["{$fieldKey}.required"] = "The {$field->label} field is required.";
+        }
+
+        $request->validate($rules, $messages);
 
         DB::transaction(function () use ($request, $serviceRequest) {
-            // Delete old details and create new ones
+            $oldDetails = $serviceRequest->details->keyBy('form_field_id');
             $serviceRequest->details()->delete();
 
             if ($request->has('fields')) {
                 foreach ($request->fields as $fieldId => $value) {
+                    $field = \App\Models\FormField::find($fieldId);
+                    $fieldValue = $value;
+
+                    if ($field && $field->type === 'file') {
+                        if ($request->hasFile("fields.$fieldId")) {
+                            $path = $request->file("fields.$fieldId")->store('request_attachments', 'public');
+                            $fieldValue = $path;
+                        } else {
+                            // Keep old file path if it exists
+                            $fieldValue = $oldDetails->get($fieldId)?->field_value;
+                        }
+                    } elseif (is_array($value)) {
+                        $fieldValue = implode(', ', $value);
+                    }
+
                     RequestDetail::create([
                         'service_request_id' => $serviceRequest->id,
                         'form_field_id' => $fieldId,
-                        'field_value' => is_array($value) ? implode(', ', $value) : $value,
+                        'field_value' => $fieldValue,
                     ]);
                 }
             }

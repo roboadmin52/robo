@@ -19,6 +19,7 @@ class ServiceSeeder extends Seeder
                     ['label' => 'Preferred Time', 'name' => 'time', 'type' => 'time', 'req' => true],
                     ['label' => 'Hours Needed', 'name' => 'hours', 'type' => 'number', 'req' => true],
                     ['label' => 'Materials Needed?', 'name' => 'materials', 'type' => 'select', 'options' => 'Yes,No', 'req' => true],
+                    ['label' => 'List Materials', 'name' => 'material_list', 'type' => 'textarea', 'req' => true, 'parent' => 'materials', 'value' => 'Yes'],
                 ],
                 'Laundry' => [
                     ['label' => 'Item Count', 'name' => 'items', 'type' => 'number', 'req' => true],
@@ -74,6 +75,8 @@ class ServiceSeeder extends Seeder
                     ['label' => 'Date', 'name' => 'date', 'type' => 'date', 'req' => true],
                     ['label' => 'Time', 'name' => 'time', 'type' => 'time', 'req' => true],
                     ['label' => 'Number of People', 'name' => 'people', 'type' => 'number', 'req' => true],
+                    ['label' => 'Smoking Area?', 'name' => 'smoking', 'type' => 'radio', 'options' => 'Yes,No', 'req' => true],
+                    ['label' => 'Special Occasion', 'name' => 'occasion', 'type' => 'checkbox', 'options' => 'Birthday,Anniversary,Business Meeting'],
                 ]
             ],
             'Health & Wellness' => [
@@ -85,6 +88,7 @@ class ServiceSeeder extends Seeder
             'Business Support' => [
                 'Data Entry' => [
                     ['label' => 'Description', 'name' => 'desc', 'type' => 'textarea', 'req' => true],
+                    ['label' => 'Data Files', 'name' => 'files', 'type' => 'file', 'req' => false],
                     ['label' => 'Deadline', 'name' => 'deadline', 'type' => 'date'],
                 ]
             ],
@@ -125,14 +129,27 @@ class ServiceSeeder extends Seeder
 
     private function createFields($template, $fields) {
         $template->fields()->delete();
+        $createdFields = [];
         foreach ($fields as $index => $f) {
-            $field = $template->fields()->create([
+            $data = [
                 'label' => $f['label'],
                 'name' => $f['name'],
                 'type' => $f['type'],
                 'is_required' => $f['req'] ?? false,
                 'sort_order' => $index,
-            ]);
+            ];
+
+            if (isset($f['parent'])) {
+                $parentField = $template->fields()->where('name', $f['parent'])->first();
+                if ($parentField) {
+                    $data['parent_field_id'] = $parentField->id;
+                    $data['parent_field_value'] = $f['value'];
+                }
+            }
+
+            $field = $template->fields()->create($data);
+            $createdFields[$f['name']] = $field;
+
             if (isset($f['options'])) {
                 foreach (explode(',', $f['options']) as $opt) {
                     $field->options()->create(['label' => $opt, 'value' => $opt]);

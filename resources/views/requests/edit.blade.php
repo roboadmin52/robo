@@ -12,7 +12,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form action="{{ route('requests.update', $request) }}" method="POST">
+        <form action="{{ route('requests.update', $request) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -40,6 +40,48 @@
                                 <option value="{{ $option->value }}" {{ old('fields.'.$field->id, $value) == $option->value ? 'selected' : '' }}>{{ $option->label }}</option>
                             @endforeach
                         </select>
+                    @elseif($field->type === 'radio')
+                        <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                            @foreach($field->options as $option)
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="fields[{{ $field->id }}]" value="{{ $option->value }}" class="form-selectgroup-input" {{ old('fields.'.$field->id, $value) == $option->value ? 'checked' : '' }} {{ $field->is_required ? 'required' : '' }}>
+                                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                        <div class="me-3">
+                                            <span class="form-selectgroup-check"></span>
+                                        </div>
+                                        <div>
+                                            <span>{{ $option->label }}</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            @endforeach
+                        </div>
+                    @elseif($field->type === 'checkbox')
+                        @php
+                            $selectedValues = explode(', ', $value);
+                        @endphp
+                        <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                            @foreach($field->options as $option)
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="fields[{{ $field->id }}][]" value="{{ $option->value }}" class="form-selectgroup-input" {{ in_array($option->value, old('fields.'.$field->id, $selectedValues)) ? 'checked' : '' }}>
+                                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                        <div class="me-3">
+                                            <span class="form-selectgroup-check"></span>
+                                        </div>
+                                        <div>
+                                            <span>{{ $option->label }}</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            @endforeach
+                        </div>
+                    @elseif($field->type === 'file')
+                        @if($value)
+                            <div class="mb-2">
+                                <span class="badge bg-blue-lt">Current file: {{ basename($value) }}</span>
+                            </div>
+                        @endif
+                        <input type="file" name="fields[{{ $field->id }}]" class="form-control" {{ $field->is_required && !$value ? 'required' : '' }}>
                     @endif
 
                     @if($field->help_text)

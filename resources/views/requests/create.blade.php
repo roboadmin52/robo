@@ -21,7 +21,7 @@
                 </ul>
             </div>
 
-            <form action="{{ route('requests.store') }}" method="POST" id="request-form">
+            <form action="{{ route('requests.store') }}" method="POST" id="request-form" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="service_id" :value="selectedService?.id">
 
@@ -101,6 +101,46 @@
                                             <option :value="opt.value" x-text="opt.label"></option>
                                         </template>
                                     </select>
+                                </template>
+
+                                <template x-if="field.type === 'file'">
+                                    <input type="file" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required && isVisible(field)">
+                                </template>
+
+                                <template x-if="field.type === 'radio'">
+                                    <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                                        <template x-for="opt in field.options" :key="opt.id">
+                                            <label class="form-selectgroup-item flex-fill">
+                                                <input type="radio" :name="'fields[' + field.id + ']'" :value="opt.value" class="form-selectgroup-input" x-model="formValues[field.id]" :required="field.is_required && isVisible(field)">
+                                                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                                    <div class="me-3">
+                                                        <span class="form-selectgroup-check"></span>
+                                                    </div>
+                                                    <div>
+                                                        <span x-text="opt.label"></span>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <template x-if="field.type === 'checkbox'">
+                                    <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                                        <template x-for="opt in field.options" :key="opt.id">
+                                            <label class="form-selectgroup-item flex-fill">
+                                                <input type="checkbox" :name="'fields[' + field.id + '][]'" :value="opt.value" class="form-selectgroup-input">
+                                                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                                                    <div class="me-3">
+                                                        <span class="form-selectgroup-check"></span>
+                                                    </div>
+                                                    <div>
+                                                        <span x-text="opt.label"></span>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </template>
+                                    </div>
                                 </template>
                             </div>
                         </template>
