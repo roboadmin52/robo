@@ -9,7 +9,7 @@ class ServiceRequest extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'service_id', 'status', 'internal_notes'];
+    protected $fillable = ['user_id', 'service_id', 'staff_id', 'status', 'internal_notes'];
 
     public function user()
     {

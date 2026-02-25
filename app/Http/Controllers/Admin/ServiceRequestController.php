@@ -25,26 +25,34 @@ class ServiceRequestController extends Controller
     public function show(ServiceRequest $request)
     {
         $request->load(['user', 'service.category', 'details.field', 'statusHistory']);
-        return view('admin.requests.show', compact('request'));
+        $staff = \App\Models\User::role('Staff')->get();
+        return view('admin.requests.show', compact('request', 'staff'));
     }
 
     public function updateStatus(Request $request, ServiceRequest $serviceRequest)
     {
         $request->validate([
             'status' => 'required|string',
+            'staff_id' => 'nullable|exists:users,id',
             'comment' => 'nullable|string',
         ]);
 
         $oldStatus = $serviceRequest->status;
-        $serviceRequest->update(['status' => $request->status]);
-
-        RequestStatusHistory::create([
-            'service_request_id' => $serviceRequest->id,
+        $serviceRequest->update([
             'status' => $request->status,
-            'changed_by' => Auth::id(),
-            'comment' => $request->comment,
+            'staff_id' => $request->staff_id,
+            'internal_notes' => $request->comment,
         ]);
 
-        return back()->with('success', 'Status updated from ' . $oldStatus . ' to ' . $request->status);
+        if ($oldStatus != $request->status) {
+            RequestStatusHistory::create([
+                'service_request_id' => $serviceRequest->id,
+                'status' => $request->status,
+                'changed_by' => Auth::id(),
+                'comment' => $request->comment,
+            ]);
+        }
+
+        return back()->with('success', 'Request updated successfully.');
     }
 }

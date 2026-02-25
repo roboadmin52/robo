@@ -17,11 +17,17 @@
                 <div class="row g-3">
                     <div class="col-md-12">
                         <label class="form-label">Address Label (e.g. Home, Office)</label>
-                        <input type="text" name="address_name" class="form-control" placeholder="Home" required>
+                        <input type="text" name="address_name" class="form-control @error('address_name') is-invalid @enderror" placeholder="Home" value="{{ old('address_name') }}" required>
+                        @error('address_name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">Address Line 1</label>
-                        <input type="text" name="address_line_1" class="form-control" required>
+                        <input type="text" name="address_line_1" class="form-control @error('address_line_1') is-invalid @enderror" value="{{ old('address_line_1') }}" required>
+                        @error('address_line_1')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">Address Line 2</label>

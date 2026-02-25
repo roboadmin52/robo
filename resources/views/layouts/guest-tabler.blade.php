@@ -17,11 +17,11 @@
       }
     </style>
   </head>
-  <body  class=" d-flex flex-column">
+  <body class=" d-flex flex-column">
     <div class="page page-center">
       <div class="container container-tight py-4">
         <div class="text-center mb-4">
-          <a href="." class="navbar-brand navbar-brand-autodark"><img src="https://preview.tabler.io/static/logo.svg" height="36" alt=""></a>
+          <a href="{{ url('/') }}" class="navbar-brand navbar-brand-autodark"><img src="https://preview.tabler.io/static/logo.svg" height="36" alt=""></a>
         </div>
         @yield('content')
         {{ $slot ?? '' }}

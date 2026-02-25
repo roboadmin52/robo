@@ -44,7 +44,12 @@
                     </td>
                     <td>{{ $request->created_at->format('d M Y, H:i') }}</td>
                     <td class="text-end">
-                        <a href="{{ route('requests.show', $request) }}" class="btn btn-sm btn-light">View</a>
+                        <div class="btn-list flex-nowrap justify-content-end">
+                            <a href="{{ route('requests.show', $request) }}" class="btn btn-sm btn-light">View</a>
+                            @if($request->status === 'pending')
+                            <a href="{{ route('requests.edit', $request) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            @endif
+                        </div>
                     </td>
                 </tr>
                 @empty

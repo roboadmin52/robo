@@ -9,7 +9,7 @@ class FormField extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['form_template_id', 'label', 'name', 'type', 'is_required', 'validation_rules', 'sort_order'];
+    protected $fillable = ['form_template_id', 'label', 'name', 'type', 'is_required', 'validation_rules', 'sort_order', 'parent_field_id', 'parent_field_value'];
 
     public function template()
     {

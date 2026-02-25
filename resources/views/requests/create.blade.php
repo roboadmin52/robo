@@ -25,6 +25,8 @@
                 @csrf
                 <input type="hidden" name="service_id" :value="selectedService?.id">
 
+                <div x-show="errorMessage" class="alert alert-danger" x-text="errorMessage"></div>
+
                 <!-- Step 1: Category -->
                 <div x-show="step === 1">
                     <div class="row row-cards">
@@ -73,27 +75,27 @@
                     <div id="dynamic-fields" class="row g-3">
                         <p class="text-muted" x-show="!fields.length">No additional details required for this service.</p>
                         <template x-for="field in fields" :key="field.id">
-                            <div class="col-12">
+                            <div class="col-12" x-show="isVisible(field)">
                                 <label class="form-label" x-text="field.label"></label>
 
                                 <template x-if="field.type === 'text'">
-                                    <input type="text" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required">
+                                    <input type="text" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required && isVisible(field)" x-model="formValues[field.id]">
                                 </template>
 
                                 <template x-if="field.type === 'textarea'">
-                                    <textarea :name="'fields[' + field.id + ']'" class="form-control" rows="3" :required="field.is_required"></textarea>
+                                    <textarea :name="'fields[' + field.id + ']'" class="form-control" rows="3" :required="field.is_required && isVisible(field)" x-model="formValues[field.id]"></textarea>
                                 </template>
 
                                 <template x-if="field.type === 'date'">
-                                    <input type="date" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required">
+                                    <input type="date" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required && isVisible(field)" x-model="formValues[field.id]">
                                 </template>
 
                                 <template x-if="field.type === 'time'">
-                                    <input type="time" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required">
+                                    <input type="time" :name="'fields[' + field.id + ']'" class="form-control" :required="field.is_required && isVisible(field)" x-model="formValues[field.id]">
                                 </template>
 
                                 <template x-if="field.type === 'select'">
-                                    <select :name="'fields[' + field.id + ']'" class="form-select" :required="field.is_required">
+                                    <select :name="'fields[' + field.id + ']'" class="form-select" :required="field.is_required && isVisible(field)" x-model="formValues[field.id]">
                                         <option value="">Choose...</option>
                                         <template x-for="opt in field.options" :key="opt.id">
                                             <option :value="opt.value" x-text="opt.label"></option>
@@ -140,20 +142,36 @@
             selectedCategory: null,
             selectedService: null,
             fields: [],
+            formValues: {},
+            errorMessage: '',
             selectCategory(cat) {
                 this.selectedCategory = cat;
                 this.step = 2;
             },
             async selectService(service) {
                 this.selectedService = service;
+                this.errorMessage = '';
                 // Fetch dynamic fields for this service
                 try {
                     const response = await fetch(`/api/services/${service.id}/fields`);
+                    if (!response.ok) {
+                        const err = await response.json();
+                        throw new Error(err.error || 'Failed to fetch service details');
+                    }
                     this.fields = await response.json();
+                    this.formValues = {};
+                    this.fields.forEach(f => {
+                        this.formValues[f.id] = '';
+                    });
                 } catch (e) {
                     this.fields = [];
+                    this.errorMessage = e.message;
                 }
                 this.step = 3;
+            },
+            isVisible(field) {
+                if (!field.parent_field_id) return true;
+                return this.formValues[field.parent_field_id] == field.parent_field_value;
             }
         }
     }

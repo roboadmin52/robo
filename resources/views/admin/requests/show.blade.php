@@ -27,7 +27,11 @@
                     </div>
                     <div class="datagrid-item">
                         <div class="datagrid-title">Service</div>
-                        <div class="datagrid-content">{{ $request->service->name }}</div>
+                        <div class="datagrid-content">{{ $request->service->name }} ({{ $request->service->category->name }})</div>
+                    </div>
+                    <div class="datagrid-item">
+                        <div class="datagrid-title">Submitted</div>
+                        <div class="datagrid-content">{{ $request->created_at->format('d M Y, H:i') }}</div>
                     </div>
                 </div>
             </div>
@@ -53,7 +57,7 @@
     <div class="col-md-4">
         <div class="card mb-3">
             <div class="card-header">
-                <h3 class="card-title">Update Status</h3>
+                <h3 class="card-title">Update Status & Assignment</h3>
             </div>
             <form action="{{ route('admin.requests.status', $request) }}" method="POST">
                 @csrf
@@ -61,22 +65,38 @@
                     <div class="mb-3">
                         <label class="form-label">Status</label>
                         <select name="status" class="form-select">
-                            <option value="pending" {{ $request->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="assigned" {{ $request->status == 'assigned' ? 'selected' : '' }}>Assigned</option>
-                            <option value="in_progress" {{ $request->status == 'in_progress' ? 'selected' : '' }}>In Progress</option>
-                            <option value="completed" {{ $request->status == 'completed' ? 'selected' : '' }}>Completed</option>
-                            <option value="cancelled" {{ $request->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                            @foreach(['pending', 'assigned', 'in_progress', 'completed', 'cancelled'] as $status)
+                                <option value="{{ $status }}" {{ $request->status == $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Internal Note / Comment</label>
-                        <textarea name="comment" class="form-control" rows="3" placeholder="Add a reason for status change..."></textarea>
+                        <label class="form-label">Assign Staff</label>
+                        <select name="staff_id" class="form-select">
+                            <option value="">Unassigned</option>
+                            @foreach($staff as $member)
+                                <option value="{{ $member->id }}" {{ $request->staff_id == $member->id ? 'selected' : '' }}>{{ $member->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Internal Note</label>
+                        <textarea name="comment" class="form-control" rows="3" placeholder="Add a reason or instructions...">{{ $request->internal_notes }}</textarea>
                     </div>
                 </div>
                 <div class="card-footer text-end">
-                    <button type="submit" class="btn btn-primary">Update Status</button>
+                    <button type="submit" class="btn btn-primary">Update Request</button>
                 </div>
             </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Chat with Client</h3>
+            </div>
+            <div class="card-body">
+                <a href="{{ route('chat.index', $request) }}" class="btn btn-outline-primary w-100">Open Chat Window</a>
+            </div>
         </div>
     </div>
 </div>
