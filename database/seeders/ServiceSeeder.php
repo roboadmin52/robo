@@ -12,55 +12,114 @@ class ServiceSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Home Management
-        $homeMgmt = ServiceCategory::where('name', 'Home Management')->first();
-        if ($homeMgmt) {
-            $housekeeping = Service::updateOrCreate(['name' => 'Housekeeping'], ['service_category_id' => $homeMgmt->id]);
-            $template = FormTemplate::updateOrCreate(['service_id' => $housekeeping->id], ['name' => 'Housekeeping Form']);
-            $this->createFields($template, [
-                ['label' => 'Preferred Date', 'name' => 'date', 'type' => 'date', 'req' => true],
-                ['label' => 'Hours Needed', 'name' => 'hours', 'type' => 'number', 'req' => true],
-                ['label' => 'Materials Needed?', 'name' => 'materials', 'type' => 'select', 'options' => 'Yes,No', 'req' => true],
-            ]);
-        }
+        $categories = [
+            'Home Management' => [
+                'Housekeeping' => [
+                    ['label' => 'Preferred Date', 'name' => 'date', 'type' => 'date', 'req' => true],
+                    ['label' => 'Preferred Time', 'name' => 'time', 'type' => 'time', 'req' => true],
+                    ['label' => 'Hours Needed', 'name' => 'hours', 'type' => 'number', 'req' => true],
+                    ['label' => 'Materials Needed?', 'name' => 'materials', 'type' => 'select', 'options' => 'Yes,No', 'req' => true],
+                ],
+                'Laundry' => [
+                    ['label' => 'Item Count', 'name' => 'items', 'type' => 'number', 'req' => true],
+                    ['label' => 'Service Type', 'name' => 'service_type', 'type' => 'select', 'options' => 'Wash & Fold,Iron Only,Dry Clean'],
+                ]
+            ],
+            'Auto Care' => [
+                'Car Wash' => [
+                    ['label' => 'Car Model', 'name' => 'car_model', 'type' => 'text', 'req' => true],
+                    ['label' => 'Service Type', 'name' => 'type', 'type' => 'select', 'options' => 'Basic,Internal,Full Detailing', 'req' => true],
+                ],
+                'Maintenance' => [
+                    ['label' => 'Kilometers', 'name' => 'kms', 'type' => 'number'],
+                    ['label' => 'Issue Description', 'name' => 'issue', 'type' => 'textarea'],
+                ]
+            ],
+            'Errands' => [
+                'Grocery Shopping' => [
+                    ['label' => 'Store Name', 'name' => 'store', 'type' => 'text'],
+                    ['label' => 'Shopping List', 'name' => 'list', 'type' => 'textarea', 'req' => true],
+                ],
+                'Gift Shopping' => [
+                    ['label' => 'Recipient', 'name' => 'recipient', 'type' => 'text'],
+                    ['label' => 'Gift Type', 'name' => 'gift_type', 'type' => 'text'],
+                    ['label' => 'Budget (AED)', 'name' => 'budget', 'type' => 'number'],
+                ]
+            ],
+            'Express Delivery' => [
+                'Food Delivery' => [
+                    ['label' => 'Restaurant', 'name' => 'restaurant', 'type' => 'text', 'req' => true],
+                    ['label' => 'Order Details', 'name' => 'order', 'type' => 'textarea', 'req' => true],
+                ],
+                'Courier' => [
+                    ['label' => 'Pickup Address', 'name' => 'pickup', 'type' => 'textarea', 'req' => true],
+                    ['label' => 'Delivery Address', 'name' => 'delivery', 'type' => 'textarea', 'req' => true],
+                ]
+            ],
+            'Travel' => [
+                'Hotel Reservations' => [
+                    ['label' => 'Check-in Date', 'name' => 'checkin', 'type' => 'date', 'req' => true],
+                    ['label' => 'Check-out Date', 'name' => 'checkout', 'type' => 'date', 'req' => true],
+                    ['label' => 'Guests', 'name' => 'guests', 'type' => 'number', 'req' => true],
+                ]
+            ],
+            'Entertainment' => [
+                'Event Tickets' => [
+                    ['label' => 'Event Name', 'name' => 'event', 'type' => 'text', 'req' => true],
+                    ['label' => 'Quantity', 'name' => 'qty', 'type' => 'number', 'req' => true],
+                ]
+            ],
+            'Dining' => [
+                'Restaurant Reservations' => [
+                    ['label' => 'Date', 'name' => 'date', 'type' => 'date', 'req' => true],
+                    ['label' => 'Time', 'name' => 'time', 'type' => 'time', 'req' => true],
+                    ['label' => 'Number of People', 'name' => 'people', 'type' => 'number', 'req' => true],
+                ]
+            ],
+            'Health & Wellness' => [
+                'Spa Treatment' => [
+                    ['label' => 'Preferred Date', 'name' => 'date', 'type' => 'date'],
+                    ['label' => 'Treatment Type', 'name' => 'treatment', 'type' => 'text'],
+                ]
+            ],
+            'Business Support' => [
+                'Data Entry' => [
+                    ['label' => 'Description', 'name' => 'desc', 'type' => 'textarea', 'req' => true],
+                    ['label' => 'Deadline', 'name' => 'deadline', 'type' => 'date'],
+                ]
+            ],
+            'Event Planning' => [
+                'Venue Selection' => [
+                    ['label' => 'Event Type', 'name' => 'event_type', 'type' => 'text'],
+                    ['label' => 'Guest Count', 'name' => 'guests', 'type' => 'number'],
+                ]
+            ],
+            'Out of Town' => [
+                'Pet Sitting' => [
+                    ['label' => 'Pet Type', 'name' => 'pet', 'type' => 'text', 'req' => true],
+                    ['label' => 'Start Date', 'name' => 'start', 'type' => 'date', 'req' => true],
+                    ['label' => 'End Date', 'name' => 'end', 'type' => 'date', 'req' => true],
+                ]
+            ]
+        ];
 
-        // 2. Auto Care
-        $autoCare = ServiceCategory::where('name', 'Auto Care')->first();
-        if ($autoCare) {
-            $carWash = Service::updateOrCreate(['name' => 'Car Wash'], ['service_category_id' => $autoCare->id]);
-            $template = FormTemplate::updateOrCreate(['service_id' => $carWash->id], ['name' => 'Car Wash Form']);
-            $this->createFields($template, [
-                ['label' => 'Car Model', 'name' => 'car_model', 'type' => 'text', 'req' => true],
-                ['label' => 'Service Type', 'name' => 'type', 'type' => 'select', 'options' => 'Basic,Internal,Full Detailing', 'req' => true],
-            ]);
-        }
+        foreach ($categories as $catName => $services) {
+            $cat = ServiceCategory::where('name', $catName)->first();
+            if (!$cat) continue;
 
-        // 3. Errands
-        $errands = ServiceCategory::where('name', 'Errands')->first();
-        if ($errands) {
-            $grocery = Service::updateOrCreate(['name' => 'Grocery Shopping'], ['service_category_id' => $errands->id]);
-            $template = FormTemplate::updateOrCreate(['service_id' => $grocery->id], ['name' => 'Grocery Form']);
-            $this->createFields($template, [
-                ['label' => 'Store Name', 'name' => 'store', 'type' => 'text'],
-                ['label' => 'Shopping List', 'name' => 'list', 'type' => 'textarea', 'req' => true],
-            ]);
-        }
+            foreach ($services as $svcName => $fields) {
+                $service = Service::updateOrCreate(
+                    ['name' => $svcName, 'service_category_id' => $cat->id],
+                    ['description' => $svcName . ' services in UAE']
+                );
 
-        // 4. Express Delivery
-        $delivery = ServiceCategory::where('name', 'Express Delivery')->first();
-        if ($delivery) {
-            $food = Service::updateOrCreate(['name' => 'Food Delivery'], ['service_category_id' => $delivery->id]);
-            $template = FormTemplate::updateOrCreate(['service_id' => $food->id], ['name' => 'Food Delivery Form']);
-            $this->createFields($template, [
-                ['label' => 'Restaurant Name', 'name' => 'restaurant', 'type' => 'text', 'req' => true],
-                ['label' => 'Order Details', 'name' => 'order', 'type' => 'textarea', 'req' => true],
-            ]);
-        }
+                $template = FormTemplate::updateOrCreate(
+                    ['service_id' => $service->id],
+                    ['name' => $svcName . ' Request Form']
+                );
 
-        // Add remaining general services for others
-        $cats = ServiceCategory::whereNotIn('name', ['Home Management', 'Auto Care', 'Errands', 'Express Delivery'])->get();
-        foreach ($cats as $cat) {
-            Service::updateOrCreate(['name' => 'General ' . $cat->name], ['service_category_id' => $cat->id]);
+                $this->createFields($template, $fields);
+            }
         }
     }
 

@@ -22,7 +22,7 @@
   <body >
     <div class="page">
       <!-- Sidebar -->
-      <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark">
+      <aside class="navbar navbar-vertical navbar-expand-md navbar-dark">
         <div class="container-fluid">
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -32,6 +32,8 @@
               <img src="https://preview.tabler.io/static/logo-white.svg" width="110" height="32" alt="Robobotica" class="navbar-brand-image">
             </a>
           </h1>
+
+          <!-- User Menu (Mobile Only) -->
           <div class="navbar-nav flex-row d-lg-none">
             <div class="nav-item dropdown">
               <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
@@ -46,6 +48,7 @@
               </div>
             </div>
           </div>
+
           <div class="collapse navbar-collapse" id="sidebar-menu">
             <ul class="navbar-nav pt-lg-3">
               <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -83,6 +86,7 @@
                   <span class="nav-link-title">Addresses</span>
                 </a>
               </li>
+
 
               @if(Auth::user()->hasRole('Staff'))
               <li class="hr-text">Staff</li>
@@ -155,9 +159,9 @@
 
       <div class="page-wrapper">
         <!-- Top Navigation -->
-        <header class="navbar navbar-expand-md navbar-light d-none d-lg-flex d-print-none">
+        <header class="navbar navbar-expand-md navbar-light d-none d-md-flex d-print-none">
           <div class="container-xl">
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu-top" aria-controls="navbar-menu-top" aria-expanded="false" aria-label="Toggle navigation">
               <span class="navbar-toggler-icon"></span>
             </button>
             <div class="navbar-nav flex-row order-md-last">
@@ -166,7 +170,7 @@
                   <span class="avatar avatar-sm" style="background-image: url(https://preview.tabler.io/static/avatars/000m.jpg)"></span>
                   <div class="d-none d-xl-block ps-2">
                     <div>{{ Auth::user()->name }}</div>
-                    <div class="mt-1 small text-muted">{{ Auth::user()->roles->first()->name ?? 'User' }}</div>
+                    <div class="mt-1 small text-muted">{{ Auth::user()->roles->first() ? Auth::user()->roles->first()->name : 'Client' }}</div>
                   </div>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
@@ -179,7 +183,8 @@
                 </div>
               </div>
             </div>
-            <div class="collapse navbar-collapse" id="navbar-menu">
+            <div class="collapse navbar-collapse" id="navbar-menu-top">
+                <!-- Can add breadcrumbs or search here -->
             </div>
           </div>
         </header>
@@ -207,6 +212,16 @@
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div><svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01m-6.937 1.877l6 -10a2 2 0 0 1 3.415 0l6 10a2 2 0 0 1 -1.708 3h-12a2 2 0 0 1 -1.707 -3z" /></svg></div>
+                        <div>{{ session('error') }}</div>
+                    </div>
+                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+                </div>
+            @endif
+
             @yield('content')
             {{ $slot ?? '' }}
           </div>
@@ -217,7 +232,7 @@
             <div class="row text-center align-items-center flex-row-reverse">
               <div class="col-lg-auto ms-lg-auto">
                 <ul class="list-inline list-inline-dots mb-0">
-                  <li class="list-inline-item"><a href="https://tabler.io/docs" target="_blank" class="link-secondary" rel="noopener">Documentation</a></li>
+                  <li class="list-inline-item"><a href="#" class="link-secondary">Documentation</a></li>
                 </ul>
               </div>
               <div class="col-12 col-lg-auto mt-3 mt-lg-0">
